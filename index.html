@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiftSimulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- =======================================================================
+1. FLOATING MINIMAL HEADER
+  ======================================================================== -->
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark">
+        <span class="brand-glyph" aria-hidden="true"></span>
+        <span>LiftSimulator</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#simulator">Simulator</a>
+        <a href="#deep-dive">Workflow</a>
+        <a href="#specs">Specs</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-toggle" type="button" aria-label="Toggle color theme" title="Toggle dark/light mode">
+          <span class="theme-label mono">Light</span>
+        </button>
+        <a href="#deep-dive" class="repo-btn mono">Source ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =====================================================================
+2. SPLIT ASYMMETRIC HERO (LEFT COPY / RIGHT LIVE INTERACTIVE FRAME)
+    ====================================================================== -->
+    <section id="simulator" class="hero-section">
+      <div class="container hero-grid">
+
+        <!-- Left Copy Column -->
+        <div class="hero-copy ">
+          
+          <h1 class="hero-title">Lift simulator.</h1>
+          
+
+          <div class="hero-ctas">
+            <button id="btn-focus-sim" class="btn-primary" type="button">Test live lift</button>
+            <a href="#deep-dive" class="link-secondary mono">Read algorithm →</a>
+          </div>
+
+          <div class="hero-micro-specs mono">
+            <span>G–10 (11 floors)</span>
+            <span class="dot">·</span>
+          </div>
+        </div>
+
+        <!-- Right Live Interactive Simulator Frame on Blueprint Dot-Grid -->
+        <div class="hero-stage">
+          <div class="blueprint-backdrop" aria-hidden="true"></div>
+
+          <div id="hero-frame-parallax" class="sim-frame-wrap">
+            <div id="sim-frame" class="sim-frame">
+
+              <!-- Frame Titlebar / Live Telemetry Controls -->
+              <div class="sim-toolbar">
+                <div class="toolbar-left">
+                  <button id="btn-toggle-sidebar-top" class="toolbar-btn mono" type="button" title="Toggle 11-floor shaft rail">☰ Shaft</button>
+                  <div class="toolbar-status mono">
+                    <span class="muted">CAR</span>
+                    <strong id="hud-lift-floor" class="num">G</strong>
+                    <span class="sep">/</span>
+                    <span id="hud-lift-dir" class="dir-text">IDLE</span>
+                  </div>
+                </div>
+
+                <div class="toolbar-actions">
+                  <label for="speed-select" class="toolbar-label mono">TICK</label>
+                  <select id="speed-select" class="mono">
+                    <option value="1200">1.2s</option>
+                    <option value="800" selected>0.8s</option>
+                    <option value="450">0.45s</option>
+                  </select>
+                  <button id="btn-manual-panel" class="toolbar-btn mono" type="button">Keypad</button>
+                </div>
+              </div>
+
+              <!-- Simulator Application Viewport (IDs matched to existing app.js) -->
+              <div class="sim-app-container sim-app-container">
+
+                <!-- Collapsible 11-Floor Shaft Rail -->
+                <aside id="building-sidebar" class="building-sidebar">
+                  <div class="sidebar-header">
+                    <div>
+                      <h2>Shaft G–10</h2>
+                      <p>Jump to any level</p>
+                    </div>
+                    <button id="btn-collapse-sidebar" class="sidebar-close-btn" type="button" title="Collapse shaft">‹</button>
+                  </div>
+
+                  <div class="sidebar-col-labels mono">
+                    <span>LVL</span>
+                    <span>CAR</span>
+                    <span>Q</span>
+                  </div>
+
+                  <!-- Populated dynamically by app.js -->
+                  <div id="building-shaft-list" class="building-shaft-list"></div>
+
+                  <div class="sidebar-legend mono">
+                    <span><i class="swatch amber"></i>Hall</span>
+                    <span><i class="swatch sage"></i>Cabin</span>
+                  </div>
+                </aside>
+
+                <!-- Frame-scoped Expand Tab (Shown when shaft sidebar is collapsed) -->
+                <button id="btn-expand-sidebar" class="sidebar-reopen-tab hidden" type="button" title="Expand shaft">
+                  <span>›</span>
+                  <span class="vertical-label mono">SHAFT</span>
+                </button>
+
+                <!-- Architectural Lobby Elevation -->
+                <div class="lobby-viewport">
+                  <section id="lobby-scene" class="lobby-scene">
+
+                    <div class="wall-spacer-left" aria-hidden="true"></div>
+
+                    <!-- Center Elevator Shaft & Call Plate -->
+                    <div class="center-core">
+                      <div class="elevator-housing">
+                        <div class="floor-banner-box">
+                          <h2 id="viewer-floor-banner" class="banner-title">GROUND FLOOR</h2>
+                          <div class="banner-telemetry mono">
+                            <span class="bt-label">CAR</span>
+                            <span id="door-floor-num" class="bt-num num">G</span>
+                            <span id="door-dir-arrow" class="bt-arrow">•</span>
+                            <span id="sim-door-tag" class="bt-state">STANDBY</span>
+                          </div>
+                        </div>
+
+                        <div class="door-frame">
+                          <div id="door-aperture" class="door-aperture">
+                            <div class="cabin-interior">
+                              <div class="cabin-light-strip"></div>
+                              <div class="cabin-mirror">
+                                <span id="cabin-status-text">Select destination</span>
+                              </div>
+                              <div class="cabin-handrail"></div>
+                              <div class="cabin-floor"></div>
+                            </div>
+
+                            <div id="door-left" class="elevator-door left">
+                              <div class="door-edge"></div>
+                            </div>
+                            <div id="door-right" class="elevator-door right">
+                              <div class="door-edge"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Physical Hall Call Plate -->
+                      <div class="hall-call-plate">
+                        <button id="btn-call-up" class="call-btn" type="button" title="Call lift up">▲</button>
+                        <button id="btn-call-down" class="call-btn" type="button" title="Call lift down">▼</button>
+                      </div>
+                    </div>
+
+                    <!-- Right Wing: Combined Stairs Sign + Side-Elevation Staircase -->
+                    <div class="wing-right">
+                      <nav class="stair-controls" aria-label="Stairs navigation">
+                        <div class="stair-controls-label mono">STAIRS</div>
+                        <div id="stairs-up-zone" class="stair-action" role="button" tabindex="0" title="Walk up 1 floor">
+                          <span class="stair-action-arrow">↑</span>
+                          <span id="stair-up-text" class="stair-action-text">ASCEND TO FLOOR 1</span>
+                        </div>
+                        <div id="stairs-down-zone" class="stair-action" role="button" tabindex="0" title="Walk down 1 floor">
+                          <span class="stair-action-arrow">↓</span>
+                          <span id="stair-down-text" class="stair-action-text">DESCEND TO GROUND</span>
+                        </div>
+                      </nav>
+
+                      <!-- Pure CSS cqi-locked side-elevation stairs -->
+                      <div class="up-flight-assembly" aria-hidden="true">
+                        <div class="up-handrail-slope"></div>
+                        <div class="up-landing-rail"></div>
+
+                        <div class="up-steps-row">
+                          <div class="up-step s1"><span class="baluster"></span><div class="tread"></div><div class="riser"></div></div>
+                          <div class="up-step s2"><span class="baluster"></span><div class="tread"></div><div class="riser"></div></div>
+                          <div class="up-step s3"><span class="baluster"></span><div class="tread"></div><div class="riser"></div></div>
+                          <div class="up-step s4"><span class="baluster"></span><div class="tread"></div><div class="riser"></div></div>
+                          <div class="up-step s5"><span class="baluster"></span><div class="tread"></div><div class="riser"></div></div>
+                          <div class="up-step s6"><span class="baluster"></span><div class="tread"></div><div class="riser"></div></div>
+                          <div class="up-step s7"><span class="baluster"></span><div class="tread"></div><div class="riser"></div></div>
+                          <div class="up-step s8-landing">
+                            <span class="baluster"></span>
+                            <span class="baluster mid"></span>
+                            <div class="tread"></div>
+                            <div class="riser"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Hidden DOM anchors preserving compatibility with existing app.js -->
+                      <div id="ground-wood-wall" class="hidden" aria-hidden="true"></div>
+                      <div id="top-wood-wall" class="hidden" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="floor-slab">
+                      <div class="floor-grid"></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>  
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+3. INTERACTIVE DEEP-DIVE / WORKFLOW STRIP
+    ====================================================================== -->
+    <section id="deep-dive" class="section-block">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow mono">// DEEP DIVE</div>
+          <h2 class="section-title">Inspect the engine internals.</h2>
+        </div>
+
+        <div class="workflow-shell reveal">
+          <div id="tab-list" class="workflow-tabs" role="tablist" aria-label="Engine deep-dive views">
+            <button
+              class="wf-tab mono is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-overview"
+              data-tab="overview"
+            >
+              Overview
+            </button>
+          </div>
+
+          <div id="deep-dive-panels" class="workflow-panels">
+            <!-- Panel 1: Overview -->
+            <div id="panel-overview" class="wf-panel is-active" role="tabpanel">
+              <div class="pipeline-strip">
+                <div class="pipe-node">
+                  <span class="pipe-step mono">INPUT</span>
+                  <strong>Button Handlers</strong>
+                  <p><code>pressOutsideButton()</code><br /><code>pressInsideButton()</code></p>
+                </div>
+                <span class="pipe-arrow mono" aria-hidden="true">→</span>
+                <div class="pipe-node">
+                  <span class="pipe-step mono">MEMORY</span>
+                  <strong>Three Set Queues</strong>
+                  <p><code>upCalls</code>, <code>downCalls</code>,<br /><code>cabinTargets</code></p>
+                </div>
+                <span class="pipe-arrow mono" aria-hidden="true">→</span>
+                <div class="pipe-node">
+                  <span class="pipe-step mono">ENGINE</span>
+                  <strong>Tick Resolution</strong>
+                  <p><code>step()</code> checks hold,<br />stop rule, then motion</p>
+                </div>
+                <span class="pipe-arrow mono" aria-hidden="true">→</span>
+                <div class="pipe-node">
+                  <span class="pipe-step mono">OUTPUT</span>
+                  <strong>Event Payload</strong>
+                  <p>Returns floor + state<br />for UI rendering</p>
+                </div>
+              </div>
+
+              <div class="event-strip mono">
+                <span class="event-label">EMITTED EVENTS:</span>
+                <span>DOORS_HELD_OPEN</span>
+                <span>DOORS_CLOSED</span>
+                <span>ARRIVED_AND_OPENED</span>
+                <span>MOVED</span>
+                <span>IDLE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+4. TECHNICAL SPECS BAR & MINIMAL FOOTER
+    ====================================================================== -->
+    <section id="specs" class="specs-section">
+      <div class="container">
+        <div class="specs-bar reveal">
+          <div class="spec-item">
+            <span class="spec-k mono">STACK</span>
+            <span class="spec-v">Vanilla JS · HTML5 · CSS3</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k mono">LEVELS</span>
+            <span class="spec-v mono">11 (G–10)</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k mono">SCHEDULER</span>
+            <span class="spec-v">LOOK Scan FSM</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k mono">DEPENDENCIES</span>
+            <span class="spec-v mono">0 runtime</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k mono">TICK RATES</span>
+            <span class="spec-v mono">1.2s / 0.8s / 0.45s</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k mono">LICENSE</span>
+            <span class="spec-v mono">MIT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-mark small">
+          <span class="brand-glyph" aria-hidden="true"></span>
+          <span>LiftSimulator</span>
+        </span>
+        <p class="footer-meta">Client-side elevator dispatch simulator.</p>
+      </div>
+      <div class="footer-right mono">
+        <a href="#simulator">Simulator</a>
+        <a href="#deep-dive">Workflow</a>
+        <a href="#specs">Specs</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       INTERNAL CABIN KEYPAD MODAL (Driven by app.js)
+  ======================================================================== -->
+  <div id="cabin-popup-overlay" class="popup-overlay hidden">
+    <div class="cabin-popup">
+      <div class="popup-header">
+        <div>
+          <h3>Cabin keypad</h3>
+          <p id="popup-subtitle">Doors held open — select a floor</p>
+        </div>
+        <button id="btn-close-popup" class="close-popup-btn" type="button" title="Exit cabin">×</button>
+      </div>
+
+      <div id="cabin-buttons-grid" class="cabin-buttons-grid"></div>
+
+      <div class="popup-footer">
+        <span class="memory-hint mono">doorHold active until choice</span>
+        <button id="btn-step-out" class="toolbar-btn" type="button">Step out</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="elevatorLogic.js"></script>
+  <script src="app.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
