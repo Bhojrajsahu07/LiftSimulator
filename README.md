@@ -1,4 +1,4 @@
-# LiftSimulator
+# [LiftSimulator](https://bhojrajsahu07.github.io/LiftSimulator/)
 
 A simple 11-floor (G to 10) elevator simulator built with plain HTML, CSS, and JavaScript. It uses a LOOK scheduling algorithm to handle hall calls, cabin targets, and door-hold timing.
 
